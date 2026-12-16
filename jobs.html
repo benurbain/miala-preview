@@ -28,7 +28,7 @@
   const encode=s=>new TextEncoder().encode(s);
   function idle(){button.disabled=false;button.textContent=t('Open de website','Open website')}
   async function open(key,until){
-    const res=await fetch(page+'-465e15108277.bin');
+    const res=await fetch(page+'-4979cffeee0d.bin');
     if(!res.ok)throw new Error('download');
     const blob=new Uint8Array(await res.arrayBuffer());
     const aes=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);

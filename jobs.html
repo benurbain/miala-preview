@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Miala · Besloten preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#11110f;color:#f6f5f0;font:17px/1.5 system-ui,sans-serif}main{width:min(100%,390px)}b{font-size:38px;letter-spacing:-.07em}b i{color:#ff681c}h1{font-size:clamp(34px,6vw,43px);font-weight:460;letter-spacing:-.05em;line-height:1.13;margin:2em 0 .85em}label{display:block;color:#cecec8;margin-bottom:.6em}input,button{display:block;width:100%;padding:15px 16px;border:1px solid #676763;border-radius:8px;font:inherit;background:#232321;color:white}button{margin-top:16px;background:#ff721f;color:#111;border:0;cursor:pointer;font-weight:600}button:disabled{opacity:.6;cursor:progress}input:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:3px}p{color:#ffac82}small{display:block;color:#a6a6a0;margin-top:24px}
+</style></head>
+<body><main><b>miala<i>.</i></b><h1>Besloten preview</h1>
+<form method="post"><label for="pw">Wachtwoord</label>
+<input id="pw" type="password" autocomplete="current-password" maxlength="160" required autofocus>
+<button disabled>Open de website</button><p role="alert"></p></form>
+<small>Je toegang blijft maximaal 12 uur geldig in dit tabblad.</small>
+<noscript>Schakel JavaScript in om de preview te openen.</noscript>
+</main><script>
+(async () => {
+  const page='jobs',salt='iU/K+6Mo0YozTj9MQ2QEi4rUGYelSjNL', slot='miala-preview-'+salt;
+  const get=s=>document.querySelector(s), form=get('form'), input=get('#pw'), button=get('button'), status=get('p');
+  const en=new URLSearchParams(location.search).get('lang')==='en';
+  const t=(n,e)=>en?e:n;
+  if(en){
+    document.documentElement.lang='en';document.title='Miala · Private preview';
+    get('h1').textContent='Private preview';get('label').textContent='Password';
+    get('small').textContent='Access lasts up to 12 hours in this tab.';
+  }
+  const bytes=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+  const encode=s=>new TextEncoder().encode(s);
+  function idle(){button.disabled=false;button.textContent=t('Open de website','Open website')}
+  async function open(key,until){
+    const res=await fetch(page+'-894fcafba328.bin');
+    if(!res.ok)throw new Error('download');
+    const blob=new Uint8Array(await res.arrayBuffer());
+    const aes=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);
+    const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:blob.slice(0,12),additionalData:encode(page)},aes,blob.slice(12));
+    try{sessionStorage.setItem(slot,JSON.stringify({key:btoa(String.fromCharCode(...key)),until}))}catch{}
+    input.value='';
+    document.open();
+    document.write(new TextDecoder().decode(data));
+    document.close();
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();if(button.disabled)return;
+    button.disabled=true;button.textContent=t('Even geduld…','Opening…');status.textContent='';
+    try{
+      const k=await crypto.subtle.importKey('raw',encode(input.value),'PBKDF2',false,['deriveBits']);
+      const key=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(salt),iterations:1200000},k,256);
+      await open(new Uint8Array(key),Date.now()+43200000);
+    }catch(error){
+      status.textContent=error.name==='OperationError'?t('Het wachtwoord klopt niet.','Incorrect password.'):t('Laden mislukt. Vernieuw de pagina.','Could not load. Refresh the page.');
+      idle();input.focus();input.select();
+    }
+  };
+  if(!window.crypto?.subtle){status.textContent=t('Open de HTTPS-link in je browser.','Open the HTTPS link in your browser.');return}
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(slot));
+    if(saved?.until>Date.now()){
+      get('main').hidden=true;
+      await open(bytes(saved.key),saved.until);return;
+    }
+    sessionStorage.removeItem(slot);
+  }catch{get('main').hidden=false}
+  idle();
+})();
+</script></body></html>

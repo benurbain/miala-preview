@@ -15,7 +15,7 @@
 <noscript>Schakel JavaScript in om de preview te openen.</noscript>
 </main><script>
 (async () => {
-  const page='jobs',salt='RS4Mon/UPUijJbZis0Ehvdkn2EN5lYBG', slot='miala-preview-'+salt;
+  const page='jobs',salt='Rl4VEIJ34Vv4G7Y8e5qZ9yG3rh7SCaZJ', slot='miala-preview-'+salt;
   const get=s=>document.querySelector(s), form=get('form'), input=get('#pw'), button=get('button'), status=get('p');
   const en=new URLSearchParams(location.search).get('lang')==='en';
   const t=(n,e)=>en?e:n;
@@ -28,7 +28,7 @@
   const encode=s=>new TextEncoder().encode(s);
   function idle(){button.disabled=false;button.textContent=t('Open de website','Open website')}
   async function open(key,until){
-    const res=await fetch(page+'-452e0ca27fd4.bin');
+    const res=await fetch(page+'-465e15108277.bin');
     if(!res.ok)throw new Error('download');
     const blob=new Uint8Array(await res.arrayBuffer());
     const aes=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);
